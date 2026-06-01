@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify you are human</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: #f0f0f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cf-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    width: 320px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .cf-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .cf-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .cf-box {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .2s, background .2s;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .cf-box:hover { border-color: #4a90d9; }
+
+  .cf-box.loading {
+    border-color: #4a90d9;
+    animation: spin-border 0.9s linear infinite;
+  }
+
+  .cf-box.verified {
+    border-color: #2e8b57;
+    background: #2e8b57;
+    cursor: default;
+  }
+
+  .cf-box.verified::after {
+    content: '';
+    display: block;
+    width: 7px;
+    height: 13px;
+    border: 2.5px solid white;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translateY(-2px);
+  }
+
+  @keyframes spin-border {
+    0%   { border-top-color:#4a90d9; border-right-color:#ccc; border-bottom-color:#ccc; border-left-color:#ccc; }
+    25%  { border-right-color:#4a90d9; border-top-color:#ccc; border-bottom-color:#ccc; border-left-color:#ccc; }
+    50%  { border-bottom-color:#4a90d9; border-top-color:#ccc; border-right-color:#ccc; border-left-color:#ccc; }
+    75%  { border-left-color:#4a90d9; border-top-color:#ccc; border-right-color:#ccc; border-bottom-color:#ccc; }
+  }
+
+  .cf-label {
+    font-size: 15px;
+    color: #222;
+    user-select: none;
+  }
+
+  .cf-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .cf-logo svg { width: 36px; height: 36px; }
+
+  .cf-logo-text {
+    font-size: 10px;
+    color: #888;
+    letter-spacing: .03em;
+  }
+
+  .cf-brand {
+    font-size: 10px;
+    color: #aaa;
+    text-align: right;
+    margin-top: .5rem;
+    letter-spacing: .02em;
+  }
+
+  .cf-privacy {
+    font-size: 10px;
+    color: #aaa;
+    display: flex;
+    gap: 8px;
+    margin-top: .25rem;
+    justify-content: flex-end;
+  }
+
+  .cf-privacy a { color: #aaa; text-decoration: none; }
+  .cf-privacy a:hover { text-decoration: underline; }
+
+  .spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top-color: #4a90d9;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    position: absolute;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .cf-box.loading .spinner { display: block; }
+  .cf-box.loading::after { display: none; }
+
+
+</style>
+</head>
+<body>
+
+<div class="cf-card">
+  <div class="cf-row">
+    <div class="cf-left">
+      <div class="cf-box" id="cfbox" onclick="startVerify()" title="Verify you are human">
+        <div class="spinner" id="spinner"></div>
+      </div>
+      <span class="cf-label" id="cflabel">I am human</span>
+    </div>
+    <div class="cf-logo">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="36" height="36" rx="6" fill="#F38020"/>
+        <path d="M22.5 24.5H13a4 4 0 010-8 3.97 3.97 0 011.2.19A5 5 0 0124 19a4 4 0 010 5.5z" fill="white" opacity="0.9"/>
+        <path d="M25.5 20.5a3 3 0 00-3-3 2.95 2.95 0 00-.73.1A3.5 3.5 0 0015 19a3 3 0 003 3h7a2 2 0 00.5-1.5z" fill="white"/>
+      </svg>
+      <span class="cf-logo-text">Cloudflare</span>
+    </div>
+  </div>
+  <div class="cf-brand">Protected by Cloudflare Turnstile</div>
+  <div class="cf-privacy">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+  </div>
+
+</div>
+
+<script>
+  let verified = false;
+
+  function startVerify() {
+    if (verified) return;
+    const box = document.getElementById('cfbox');
+    const label = document.getElementById('cflabel');
+    const spinner = document.getElementById('spinner');
+    box.classList.add('loading');
+    label.textContent = 'Verifying...';
+    label.style.color = '#888';
+    spinner.style.display = 'block';
+
+    setTimeout(() => {
+      box.classList.remove('loading');
+      box.classList.add('verified');
+      spinner.style.display = 'none';
+      label.textContent = 'Verification successful';
+      label.style.color = '#2e8b57';
+      verified = true;
+
+      setTimeout(() => {
+        window.location.href = 'https://syncore.mutfakguru.com/get/';
+      }, 2000);
+
+    }, Math.random() * 800 + 900);
+  }
+</script>
+
+</body>
+</html>
